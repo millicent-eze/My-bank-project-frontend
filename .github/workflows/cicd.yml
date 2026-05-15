@@ -28,6 +28,10 @@ jobs:
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         aws-region: us-east-1
 
+    - name: Fix Docker permissions
+      run: |
+        sudo usermod -aG docker $USER
+        sudo chmod 666 /var/run/docker.sock      
 
     - name: Build container image
       run: docker build -t bank-app-frontend:latest .
