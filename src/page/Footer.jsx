@@ -13,10 +13,9 @@ const Footer = () => {
                   </h5>
 
                   <p>
-                    Seamlessly navigate through your financial journey with
-                    ease, as you initiate secure transactions, conveniently
-                    deposit funds into your accounts, and effortlessly withdraw
-                    when needed.
+                    Experience smooth and secure banking at your fingertips, 
+                    allowing you to transfer funds, make deposits, and 
+                    access your money whenever you need it with complete convenience.
                   </p>
                 </div>
 
