@@ -11,13 +11,13 @@ on:
 
 jobs:
   Continues-Integration_build_and_push:
-    runs-on: ubuntu-latest
+    runs-on: terraform
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v3
       with:
-        repository: millicent-eze/main_bank_app_frontend
+        repository: millicent-eze/My-bank-project-frontend
         ref: main
 
 
@@ -54,7 +54,7 @@ jobs:
 
   
   Continues-Update_k8s_manifest:
-    runs-on: ubuntu-latest
+    runs-on: terraform
     needs: Continues-Integration_build_and_push
     steps:
     - name: Checkout repository.
