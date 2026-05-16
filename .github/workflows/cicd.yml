@@ -73,6 +73,34 @@ jobs:
 
          echo "https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com" > ~/.git-credentials
 
+         - name: Checkout repository.
+  env:
+      GIT_USERNAME: ${{ secrets.GIT_USERNAME }}
+      GIT_PASSWORD: ${{ secrets.GIT_PASSWORD }}
+
+  run: |
+     git config --global credential.helper store
+
+     echo "https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com" > ~/.git-credentials
+
+     rm -rf kubernetes-manifest
+
+     git clone https://github.com/millicent-eze/kubernetes-manifest.git
+     
+     cd kubernetes-manifest
+
+     git config --global user.email "ezemillicent.em@gmail.com"
+     git config --global user.name "millicent-eze"
+
+     sed -i "s+${{ vars.ECR_REPO }}/bank-frontend:.*+${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}+g" ./bank-project/frontend.yaml
+
+     cat ./bank-project/frontend.yaml | grep -q "${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}"
+
+     git add bank-project/frontend.yaml
+
+     git commit -m "Update frontend image to version ${{ github.run_number }}"
+
+     git push origin main
          git clone https://github.com/millicent-eze/kubernetes-manifest.git
          
          cd kubernetes-manifest
