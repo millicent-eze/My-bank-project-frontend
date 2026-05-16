@@ -60,28 +60,21 @@ jobs:
     needs: Continues-Integration_build_and_push
 
     steps:
-      - name: Checkout repository
-        env:
-          GIT_USERNAME: ${{ secrets.GIT_USERNAME }}
-          GIT_PASSWORD: ${{ secrets.GIT_PASSWORD }}
+      - name: Checkout manifest repository
+        uses: actions/checkout@v3
+        with:
+          repository: millicent-eze/kubernetes-manifest
+          token: ${{ secrets.GIT_PASSWORD }}
+          path: kubernetes-manifest
 
+      - name: Update manifest
         run: |
-          git config --global credential.helper store
-
-          echo "https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com" > ~/.git-credentials
-
-          rm -rf kubernetes-manifest
-
-          git clone https://github.com/millicent-eze/kubernetes-manifest.git
-
           cd kubernetes-manifest
 
           git config --global user.email "ezemillicent.em@gmail.com"
           git config --global user.name "millicent-eze"
 
           sed -i "s+${{ vars.ECR_REPO }}/bank-frontend:.*+${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}+g" ./bank-project/frontend.yaml
-
-          cat ./bank-project/frontend.yaml | grep -q "${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}"
 
           git add bank-project/frontend.yaml
 
