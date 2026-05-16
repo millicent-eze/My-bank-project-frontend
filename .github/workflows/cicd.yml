@@ -4,120 +4,87 @@ on:
   push:
     branches:
       - main
-  # pull_request:
-  #   branches:
-  #     - cicd
 
 jobs:
   Continues-Integration_build_and_push:
     runs-on: terraform
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v3
-      with:
-        repository: millicent-eze/My-bank-project-frontend
-        ref: main
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          repository: millicent-eze/My-bank-project-frontend
+          ref: main
 
+      - name: Log in to awscli
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
 
-    - name: Log in to awscli
-      uses: aws-actions/configure-aws-credentials@v3
-      with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: us-east-1
+      - name: Fix Docker permissions
+        run: |
+          sudo chmod 666 /var/run/docker.sock
 
-    - name: Fix Docker permissions
-      run: |
-        sudo chmod 666 /var/run/docker.sock
+      - name: Clean Docker cache
+        run: |
+          docker system prune -af
 
-    - name: Clean Docker cache
-      run: |
-        docker system prune -af
+      - name: Build container image
+        run: docker build --no-cache -t bank-app-frontend:latest .
 
-    - name: Build container image
-      run: docker build --no-cache -t bank-app-frontend:latest .
+      - name: Log in to ECR with short-lived credentials
+        run: |
+          aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin ${{ vars.ECR_REPO }}
 
-    - name: Log in to ECR with short-lived credentials
-      run: |
-        aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin ${{ vars.ECR_REPO }}
-  
-    - name: Tag Docker image
-      run: docker tag bank-app-frontend:latest ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}
-    
-    - name: Push image to ECR
-      run: docker push ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}
+      - name: Tag Docker image
+        run: |
+          docker tag bank-app-frontend:latest ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}
 
-    - name: Clean up Docker image locally
-      run: |
-        docker rmi bank-app-frontend:latest
-        docker rmi ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}
+      - name: Push image to ECR
+        run: |
+          docker push ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}
 
-    - name: Clean up GitHub repo on runner
-      run: rm -rf ./*
+      - name: Clean up Docker image locally
+        run: |
+          docker rmi bank-app-frontend:latest
+          docker rmi ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}
 
+      - name: Clean up GitHub repo on runner
+        run: |
+          rm -rf ./*
 
-  
-   Continues-Update_k8s_manifest:
+  Continues-Update_k8s_manifest:
     runs-on: terraform
     needs: Continues-Integration_build_and_push
 
     steps:
-    - name: Checkout repository.
-      env:
+      - name: Checkout repository
+        env:
           GIT_USERNAME: ${{ secrets.GIT_USERNAME }}
           GIT_PASSWORD: ${{ secrets.GIT_PASSWORD }}
 
-      run: |
-         git config --global credential.helper store
+        run: |
+          git config --global credential.helper store
 
-         echo "https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com" > ~/.git-credentials
+          echo "https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com" > ~/.git-credentials
 
-         - name: Checkout repository.
-  env:
-      GIT_USERNAME: ${{ secrets.GIT_USERNAME }}
-      GIT_PASSWORD: ${{ secrets.GIT_PASSWORD }}
+          rm -rf kubernetes-manifest
 
-  run: |
-     git config --global credential.helper store
+          git clone https://github.com/millicent-eze/kubernetes-manifest.git
 
-     echo "https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com" > ~/.git-credentials
+          cd kubernetes-manifest
 
-     rm -rf kubernetes-manifest
+          git config --global user.email "ezemillicent.em@gmail.com"
+          git config --global user.name "millicent-eze"
 
-     git clone https://github.com/millicent-eze/kubernetes-manifest.git
-     
-     cd kubernetes-manifest
+          sed -i "s+${{ vars.ECR_REPO }}/bank-frontend:.*+${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}+g" ./bank-project/frontend.yaml
 
-     git config --global user.email "ezemillicent.em@gmail.com"
-     git config --global user.name "millicent-eze"
+          cat ./bank-project/frontend.yaml | grep -q "${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}"
 
-     sed -i "s+${{ vars.ECR_REPO }}/bank-frontend:.*+${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}+g" ./bank-project/frontend.yaml
+          git add bank-project/frontend.yaml
 
-     cat ./bank-project/frontend.yaml | grep -q "${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}"
+          git commit -m "Update frontend image to version ${{ github.run_number }}"
 
-     git add bank-project/frontend.yaml
-
-     git commit -m "Update frontend image to version ${{ github.run_number }}"
-
-     git push origin main
-         git clone https://github.com/millicent-eze/kubernetes-manifest.git
-         
-         cd kubernetes-manifest
-
-         git config --global user.email "ezemillicent.em@gmail.com"
-         git config --global user.name "millicent-eze"
-
-         sed -i "s+${{ vars.ECR_REPO }}/bank-frontend:.*+${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}+g" ./bank-project/frontend.yaml
-
-         cat ./bank-project/frontend.yaml | grep -q "${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}"
-
-         git add bank-project/frontend.yaml
-
-         git commit -m "Update frontend image to version ${{ github.run_number }}"
-
-         git push origin main
-
-         git commit -m "Update frontend image to version ${{ github.run_number }}"
-
-         git push origin main
+          git push origin main
