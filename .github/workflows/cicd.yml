@@ -29,10 +29,14 @@ jobs:
 
     - name: Fix Docker permissions
       run: |
-        sudo chmod 666 /var/run/docker.sock      
+        sudo chmod 666 /var/run/docker.sock
+
+    - name: Clean Docker cache
+      run: |
+        docker system prune -af
 
     - name: Build container image
-      run: docker build -t bank-app-frontend:latest .
+      run: docker build --no-cache -t bank-app-frontend:latest .
 
     - name: Log in to ECR with short-lived credentials
       run: |
@@ -43,7 +47,6 @@ jobs:
     
     - name: Push image to ECR
       run: docker push ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}
-
 
     - name: Clean up Docker image locally
       run: |
@@ -58,6 +61,7 @@ jobs:
   Continues-Update_k8s_manifest:
     runs-on: terraform
     needs: Continues-Integration_build_and_push
+
     steps:
     - name: Checkout repository.
       env:
@@ -75,5 +79,7 @@ jobs:
          cat ./bank-project/frontend.yaml | grep -q "${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}"
 
          git add bank-project/frontend.yaml
+
          git commit -m "Update frontend image to version ${{ github.run_number }}"
+
          git push origin main
