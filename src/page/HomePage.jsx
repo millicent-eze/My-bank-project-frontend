@@ -11,7 +11,7 @@ const HomePage = () => {
 
       <div className="container mt-5">
         <div className="row">
-          <div className="col-md-8 text-color">
+          <div className="col-md-7 text-color">
             <h1>Welcome to Online Banking System</h1>
             <p>
              Welcome to our modern Online Banking System, 
@@ -34,28 +34,38 @@ const HomePage = () => {
               Get Started
             </Link>
           </div>
-          <div className="col-md-4">
+
+          <div className="col-md-5 text-center">
             <img
               src={travel_2}
               alt="Logo"
-              width="400"
-              height="auto"
-              className="home-image"
+              className="img-fluid home-image"
+              style={{
+                width: "100%",
+                maxWidth: "550px",
+                height: "auto",
+                objectFit: "contain"
+              }}
             />
           </div>
         </div>
 
         <div className="row mt-5">
-          <div className="col-md-4">
+          <div className="col-md-5 text-center">
             <img
               src={travel_1}
               alt="Logo"
-              width="400"
-              height="auto"
-              className="home-image"
+              className="img-fluid home-image"
+              style={{
+                width: "100%",
+                maxWidth: "550px",
+                height: "auto",
+                objectFit: "contain"
+              }}
             />
           </div>
-          <div className="col-md-8 text-color">
+
+          <div className="col-md-7 text-color">
             <h1 className="ms-5">Banking Made Simple for Everyday Life</h1>
             <p className="ms-5">
               Experience a smarter way to manage your money with
@@ -81,6 +91,7 @@ const HomePage = () => {
           </div>
         </div>
       </div>
+
       <hr />
       <Footer />
     </div>
