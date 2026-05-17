@@ -1,4 +1,4 @@
-import bankImage from "../images/banking_slider4.png";
+import bankImage from "../images/banking_slider1.png";
 
 const AboutUs = () => {
   return (

@@ -82,10 +82,8 @@ jobs:
 
           git config --global user.email "ezemillicent.em@gmail.com"
           git config --global user.name "millicent-eze"
-
-          sed -i \
-          "s|image: .*bank-frontend:.*|image: ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}|g" \
-          ./bank-project/frontend.yaml
+          
+          sed -i "s|image:.*bank-frontend.*|image: ${{ vars.ECR_REPO }}/bank-frontend:${{ github.run_number }}|g" ./bank-project/frontend.yaml
 
           git add bank-project/frontend.yaml
 
