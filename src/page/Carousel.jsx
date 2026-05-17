@@ -1,7 +1,9 @@
 
-import carousel from "../images/banking_slider.png";
+import carousel from "../images/banking_slider1.png";
 import carousel2 from "../images/banking_slider2.png";
 import carousel3 from "../images/banking_slider3.png";
+import carousel3 from "../images/banking_slider4.png";
+import carousel3 from "../images/banking_slider-1.png";
 
 const Carousel = () => {
   return (
